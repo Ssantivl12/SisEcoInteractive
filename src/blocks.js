@@ -6,7 +6,7 @@ export function blocks(){
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
  const districts=[[-24,-21,9.6],[8,-31,7.9],[27,-7,8],[-32,13,7],[16,25,8.4],[-15,34,7.2]]
  const buildings=[],beacons=[]
- const colors=[0xbc9091,0xd1a696,0xa68091,0xa28e99,0xb37990]
+ const colors=[0x7971aa,0x6496b7,0x9473ab,0x6081b4,0x90719d]
  for(let i=-18;i<18;i++)for(let j=-18;j<18;j++){
    const x=pitch*(i+.5),z=pitch*(j+.5),r=Math.hypot(x,z)
    if(r>cityRadius||Math.abs(x)<7.5&&Math.abs(z)<pitch)continue
@@ -25,8 +25,8 @@ export function blocks(){
      // El distrito mide 14 × 9. El resto de las dos filas junto al muelle
      // y la avenida trasera admite comercios de una planta y cubiertas bajas.
      const front=Math.sign(z),h=1.03+variation*.33
-     buildings.push([x,h/2-.85,z+front*.34,2.67,h,1.79,0xa18581])
-     buildings.push([x+.39*sign,h-.69,z+front*.54,1.52,.32,1.03,0xa88076])
+     buildings.push([x,h/2-.85,z+front*.34,2.67,h,1.79,0x5e75a2])
+     buildings.push([x+.39*sign,h-.69,z+front*.54,1.52,.32,1.03,0x716895])
      continue
    }
    const near=r<20
@@ -48,7 +48,7 @@ export function blocks(){
        add(.78*sign,-.92*sign,1.07,.73,h*.61)
      }else{
        add(0,0,2.52,2.27,h*.76)
-       add(.4*sign,-.19*sign,1.49,1.49,h*.34,h*.76,0xbb828b)
+       add(.4*sign,-.19*sign,1.49,1.49,h*.34,h*.76,0x9b81ae)
      }
      continue
    }
@@ -70,7 +70,7 @@ export function blocks(){
      }
      if(height>4.8){
        const cap=.44+rand()*.86
-       add(offset,.08,w*.69,d*.69,cap,height,0xd99887)
+       add(offset,.08,w*.69,d*.69,cap,height,0xbb9eb6)
        if(height>6.1)beacons.push([x+offset,height+cap-.85,z+.08])
      }
    }

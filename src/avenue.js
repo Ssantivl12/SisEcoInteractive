@@ -295,6 +295,11 @@ export function avenue({scene,root,model,camera,sky,api,renderer,replay}){
    {
      for(const {sprite} of model.pins){
        if(!sprite.visible)continue
+       if(!vr){
+         const hit=ray.intersectObject(sprite,false)[0]
+         if(hit)return hit
+         continue
+       }
        const point=sprite.getWorldPosition(new T.Vector3()),nearest=ray.ray.closestPointToPoint(point,new T.Vector3())
        if(point.distanceTo(nearest)<sprite.scale.x*4.25)return {object:sprite,point:nearest,distance:nearest.distanceTo(ray.ray.origin)}
      }

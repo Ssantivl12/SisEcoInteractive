@@ -1,9 +1,10 @@
+import {typeShader} from './lettering.js'
 import * as T from 'three'
 import {pitch} from './blocks.js'
 
 // La cuadrícula exterior tiene avenidas cada 3,75 unidades. Cada carril usa
 // una sola banda con varias luces en circulación, sin objetos por vehículo.
-export function traffic(vista){
+export function traffic(vista,letters){
  const pos=[],uv=[],idx=[],params=[]
  let seed=0
  function lane(x,z,u,v,y,direction,span=4.8,width=.23){
@@ -36,7 +37,7 @@ export function traffic(vista){
  geom.setIndex(idx)
  const time={value:0}
  const mat=new T.ShaderMaterial({
-   uniforms:{time},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
+   uniforms:{time,letters:{value:letters}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
    vertexShader:`
      attribute vec4 params;varying vec4 spec;varying vec2 coord;
      void main(){
@@ -44,6 +45,7 @@ export function traffic(vista){
        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
      }`,
    fragmentShader:`
+     ${typeShader}
      varying vec4 spec;varying vec2 coord;uniform float time;
      void main(){
        float x=coord.x;
@@ -55,7 +57,7 @@ export function traffic(vista){
        float alpha=spot*spot*2.3+tail*(1.-smoothstep(.02,.35,y))+.3*tail*(1.-y);
        vec3 c=spec.x<0.?vec3(.84,.22,.4):vec3(1.,.7,.39);
        c=mix(c,vec3(1.),smoothstep(.56,.86,spot));
-       gl_FragColor=vec4(c,min(1.,alpha)*pass*.45);
+       gl_FragColor=vec4(c,min(1.,alpha)*pass*ink(coord * vec2(8.,1.5))*1.5);
      }`
  })
  mat.forceSinglePass=true

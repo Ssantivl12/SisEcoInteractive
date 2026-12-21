@@ -1,3 +1,4 @@
+import {typeset} from './lettering.js'
 import * as T from 'three'
 
 // Una trayectoria cerrada por carril, con curvas de radio constante.
@@ -22,17 +23,17 @@ function route(x,back,front,r){
    out.yaw=path[i+2]
  }}
 }
-export function pulse(root){
+export function pulse(root,letters){
  const lanes=[route(6.38,-4.03,-.16,.48),route(6.02,-3.65,-.63,.33),route(6.15,-.35,2.45,.38)]
  const paths=[route(5.85,-3.39,-.87,.32),route(5.85,.06,2.31,.3),route(6.42,-4.26,2.55,.27)]
- const o=new T.Object3D(),p={},box=new T.BoxGeometry(),mat=new T.MeshBasicMaterial()
+ const o=new T.Object3D(),p={},box=new T.BoxGeometry(),mat=typeset(new T.MeshBasicMaterial(),letters)
  function batch(geo,material,count){
    const obj=new T.InstancedMesh(geo,material,count)
    obj.instanceMatrix.setUsage(T.DynamicDrawUsage);obj.frustumCulled=false;root.add(obj)
    return obj
  }
  let street=false
- const N=37,M=32,people=batch(box,new T.MeshLambertMaterial(),M*14)
+ const N=37,M=32,people=batch(box,typeset(new T.MeshLambertMaterial(),letters),M*14)
  const trails=batch(box,mat,N*8),beads=batch(new T.IcosahedronGeometry(1,0),mat,N)
  const radius={value:1}
  const halos=batch(new T.PlaneGeometry(),new T.ShaderMaterial({

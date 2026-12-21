@@ -1,6 +1,4 @@
-import {morpho} from './morpho.js'
-import {lettering} from './lettering.js'
-import {garden} from './garden.js'
+import {typeset,typeShader} from './lettering.js'
 import * as T from 'three'
 import {money,markers,period} from './model.js'
 import {towers} from './towers.js'
@@ -38,11 +36,11 @@ export function kit(parent,shapes,mat){
  return {box,rod,ball,put,build}
 }
 
-export function instrument(root){
+export function instrument(root,letters){
  const shapes={box:new T.BoxGeometry(),rod:new T.CylinderGeometry(1,1,1,7),leaf:new T.IcosahedronGeometry(1,0),pine:new T.ConeGeometry(1,1,7)}
- const mat=new T.MeshLambertMaterial(),slots=group(root),parts=[]
+ const mat=typeset(new T.MeshLambertMaterial(),letters),slots=group(root),parts=[]
  const {box,rod,ball,put,build}=kit(root,shapes,mat)
- const white=0xebcdb0,stone=0x34232d,steel=0xb9897b,road=0x120e13,ink=0x1c151e,sea=0x19262b
+ const white=0xebcdb0,stone=0x8e5c79,steel=0xb9897b,road=0x623748,ink=0x673448,sea=0x4ea7c1
  let seed=7367
  function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
  const sun=new T.DirectionalLight(0xfff3e8,1.82)
@@ -73,9 +71,9 @@ export function instrument(root){
      for(const z of [-3.86,-.39])box(x*.88,-.004,z-.36+j*.12,.28,.012,.063,white)
    }
  }
- box(0,-.023,2.46,11.44,.032,.32,0x1e1832)
+ box(0,-.023,2.46,11.44,.032,.32,0x502f4d)
  for(let i=-18;i<19;i++)box(i*.3,.0,2.46,.115,.008,.02,white)
- const greens=[0x573240,0x945064,0x315b47,0xe27990,0x527451,0xbf546c]
+ const greens=[0x469882,0x72bd9b,0x3c857b,0xe27990,0x95bc83,0xbf546c]
  const trunk=rod,leaf=put,crown=ball
  const avenueTrees=group(root),smallTrees=kit(avenueTrees,shapes,mat)
  function tree(x,z,k=1,mini=false){
@@ -111,7 +109,7 @@ export function instrument(root){
    }
  }
  // Corredor de luces del frente fluvial y embarcaderos.
- box(0,-.045,4.185,14,.142,.56,0x150f19)
+ box(0,-.045,4.185,14,.142,.56,0x533246)
  for(const z of [3.91,4.46])box(0,.033,z,14,.016,.022,0xffb78d)
  for(let i=-17;i<=17;i++)box(i*.4,.035,4.185,.18,.01,.012,0xed8990)
  for(const x of [-4.48,2.64]){
@@ -139,11 +137,28 @@ export function instrument(root){
      c.fillRect(rnd()*13.6-6.8,z+(rnd()-.5)*.39,rnd()*.15,.012)
    }
  })
- const tracks=new T.Mesh(new T.PlaneGeometry(14,9),basic(traces,{transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+ const tracks=new T.Mesh(new T.PlaneGeometry(14,9),new T.ShaderMaterial({
+   transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   uniforms:{letters:{value:letters},traces:{value:traces}},
+   vertexShader:`
+     varying vec2 coord;
+     void main(){
+       coord=uv;
+       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+     }`,
+   fragmentShader:`
+     ${typeShader}
+     varying vec2 coord;
+     uniform sampler2D traces;
+     void main(){
+       vec4 track=texture2D(traces,coord);
+       gl_FragColor=vec4(track.rgb,track.a*ink(coord*vec2(168.,72.))*2.);
+     }`
+ }))
+
  tracks.rotation.x=-Math.PI/2;tracks.position.y=.009;root.add(tracks)
- const letters=lettering(),flowers=garden(root,letters)
- const butterfly=morpho(root),people=pulse(root),architecture=towers(root,letters)
- const animate=t=>{butterfly(t);flowers.tick(t);people(t);architecture.tick(t)}
+ const people=pulse(root,letters),architecture=towers(root,letters)
+ const animate=t=>{people(t);architecture.tick(t)}
  animate.street=people.street
  let walking=false,air=false,updateBatch=()=>{}
  // Agrupar torres por geometría. Solo cambian las filas Y de las matrices.
@@ -256,8 +271,7 @@ export function instrument(root){
      tube.userData.index=j;parts.push({x,z,w,d,b,cap,tube,base,floors,kind,portX:x+(!kind&&j%4===1?.265*w:0)})
    }
    pack()
-   const resize=architecture.build(parts),bloom=flowers.plant(parts)
-   reshape=()=>{resize();bloom()}
+   reshape=architecture.build(parts)
  }
  let snapshot
  function set(s,amounts){
@@ -299,15 +313,17 @@ export function instrument(root){
      sprite.material.depthTest=air
      if(sprite.visible){
        const {x,z,cap}=parts[j],width=smallDisplay&&air?3.21:2.22
+       sprite.userData.width=width
        sprite.scale.set(width,width/2,1)
-       sprite.position.set(x,cap.position.y+.68+width/4,z)
+       sprite.position.set(x,cap.position.y+.56+width/4,z)
      }
    }
    badge.visible=!!reading
    if(reading){
      const {portX,z,cap}=parts[reading.index],width=vr?4.9:smallDisplay?3.26:2.32
+     badge.userData.width=width
      badge.scale.set(width,width*336/768,1)
-     badge.position.set(portX,cap.position.y+.68+badge.scale.y/2,z)
+     badge.position.set(portX,cap.position.y+.56+badge.scale.y/2,z)
    }
    const focus=parts[reading?.index??(highlight>=0?highlight:peak)]
    lampRing.visible=!!focus

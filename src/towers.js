@@ -1,3 +1,4 @@
+import {typeShader} from './lettering.js'
 import * as T from 'three'
 
 // El cuerpo se mide entre el vestíbulo y la cubierta. Las alturas de los
@@ -5,7 +6,7 @@ import * as T from 'three'
 const octagon=[[-.66,-1],[.66,-1],[1,-.66],[1,.66],[.66,1],[-.66,1],[-1,.66],[-1,-.66]]
 const circle=n=>Array.from({length:n},(_,i)=>[Math.cos(i*2*Math.PI/n),Math.sin(i*2*Math.PI/n)])
 const round=circle(20),hex=circle(6),square=[[-1,-1],[1,-1],[1,1],[-1,1]]
-const colors=[[1,.47,.63],[1,.12,.39],[1,.64,.21],[1,.72,.58],[.88,.38,.54]]
+const colors=[[1,.58,.71],[1,.17,.44],[1,.64,.22],[1,.8,.63],[.92,.43,.69]]
 export function towers(parent,letters){
  const time={value:0}
  const material=new T.ShaderMaterial({
@@ -13,7 +14,7 @@ export function towers(parent,letters){
   vertexShader:`
     attribute vec4 data;
     attribute float column;
-    varying vec2 script;
+    varying vec3 surface;
     attribute vec3 tint;
     attribute vec3 pulse;
     varying vec3 wave;
@@ -21,7 +22,8 @@ export function towers(parent,letters){
     varying vec3 glass;
     varying vec2 grid;
     void main(){
-      script=vec2(column,position.y);
+      surface=vec3(-column,position.y,-position.z);
+      if(data.x==1.) surface.x=position.x;
       grid=uv;glass=tint;info=data;wave=pulse;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
@@ -30,45 +32,34 @@ export function towers(parent,letters){
     varying vec3 glass;
     varying vec4 info;
     uniform float time;
-    uniform sampler2D letters;
-    varying vec2 script;
+    ${typeShader}
+    varying vec3 surface;
     varying vec3 wave;
-    float hash(vec2 p){
-      vec3 v=fract(p.xyx*vec3(.1031,.103,.0973));
-      v+=dot(v,v.yzx+33.33);
-      return fract((v.x+v.y)*v.z);
-    }
     void main(){
       float type=info.x;
-      float light=info.y;
-      vec3 base=glass*light;
-      vec3 bright=mix(glass,vec3(1.),.5);
-      float dist=abs(wave.x-wave.y);
-      float band=wave.z*(1.-smoothstep(.012,.052,dist));
-      float halo=wave.z*(1.-smoothstep(0.,.24,dist));
-      vec3 sparkle=halo*glass*.56+band*vec3(1.,.95,.77);
-      if(type>.5){
-        vec3 c=type<1.5?vec3(.071,.025,.042)+base*.16:type<2.5?base*.72:bright*.93;
-        gl_FragColor=vec4(c+sparkle+bright*wave.z*.35,1.);return;
-      }
-      vec2 id=floor(grid),f=fract(grid);
-      vec2 edge=min(f,1.-f);
-      float seed=info.w;
-      float n=hash(id+vec2(seed,0.));
-      float level=hash(vec2(id.y,seed*.17));
-      float phases=sin(time*(.37+n*.67)+n*37.+level*4.);
-      float on=smoothstep(.56,.65,n+.19*phases+.14*(level-.5));
-      vec2 aa=clamp(fwidth(grid),.005,.4);
-      float frame=1.-smoothstep(.014,.04+aa.y*.4,edge.y);
-      float ink=texture2D(letters,vec2(-script.x*1.16,script.y*1.54)).r;
-      float fluting=.5+.5*cos(6.28318*grid.x);
-      float glint=pow(max(0.,sin(script.x*3.+script.y*.82+seed*.013)),6.);
-      vec3 lamp=mix(glass,vec3(1.,.88,.72),.55*glint+.31*on);
-      vec3 color=base*(.07+.11*fluting+.05*level);
-      color+=lamp*(.46+.94*light+.62*on)*ink;
-      color+=frame*glass*.16+bright*glint*.16;
-      gl_FragColor=vec4(color+sparkle+wave.z*.17*glass,1.);
-    }`
+      vec2 face = type==1. ? surface.xz : surface.xy;
+      vec2 cells = face * vec2(10.5, 7.) + vec2(4., 3.) * floor(info.w / 36.);
+      vec2 mark = glyph(cells);
+      float distanceToPulse = abs(wave.x - wave.y);
+      float pulse = wave.z * (1. - smoothstep(.01, .18, distanceToPulse));
+      float row = noiseAt(vec2(floor(cells.y), floor(info.w / 36.)));
+      float lamp = noiseAt(floor(cells));
+      float flicker = sin(time * (.44 + lamp) + 37. * lamp + 4. * row);
+      float lit = smoothstep(.62, .81, lamp + .18 * flicker);
+      float relief = .5 + .5 * cos(6.283185 * grid.x);
+      float shine = pow(max(0.,sin(surface.x * 3.2 + surface.y * .71)), 6.);
+      float side = min(grid.x, info.z - grid.x);
+      float edge = 1. - smoothstep(0., .75, side);
+      float light = info.y * (.69 + .49 * row + .14 * relief) + .19 * edge;
+      float floorBand = 1. - smoothstep(.02, .16, abs(fract(grid.y / 4.) - .5));
+      light += floorBand * .24;
+      if (type > .5) light = type < 1.5 ? .82 : type < 2.5 ? 1.25 : 1.75;
+      vec3 color = mix(glass, vec3(1.,.95,.82), .33 * shine + .24 * lit);
+      color *= light + .29 * lit;
+      color += pulse * vec3(1.,.93,.72) + wave.z * glass * .32;
+      gl_FragColor=vec4(vec3(.012,.005,.014) + color * (1.16 * mark.r + .55 * mark.g),1.);
+    }
+  `
  })
  let mesh
  function build(parts){
@@ -90,7 +81,7 @@ export function towers(parent,letters){
          const a=bottom[k],b=bottom[next],c=top[next],e=top[k]
          const at=positions.length/3,dx=b[0]-a[0],dz=b[2]-a[2]
          const length=Math.hypot(dx,dz)
-         const light=.76+.19*dx/Math.max(.001,length)+.08*dz
+         const light=.8+(-.34*dx+.21*dz)/Math.max(.001,length)
          const count=Math.max(1,Math.round(length*cols*1.48))
          for(const p of [a,b,c,e]){
            positions.push(...p);tints.push(...color);data.push(style,light,count,j*36+k)
@@ -172,6 +163,12 @@ export function towers(parent,letters){
      join(rim(octagon,.15,pad,0,dx),rim(octagon,.2,pad,0,dx),3)
      lid(octagon,.2,pad,0,dx)
      join(rim(octagon,.203,pad*.84,0,dx),rim(octagon,.203,pad*.56,0,dx),2)
+     if(kind||j%3===0){
+       const mastX=kind===2?-.17:-.225
+       const tip=kind?.47:.61
+       join(rim(square,.135,.055,0,mastX,-.1),rim(square,tip,.017,0,mastX,-.1),2)
+       join(rim(square,tip,.035,0,mastX,-.1),rim(square,tip+.04,.035,0,mastX,-.1),3)
+     }
      endSection(cap)
    })
    const geom=new T.BufferGeometry()

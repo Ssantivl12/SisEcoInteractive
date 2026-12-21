@@ -1,3 +1,4 @@
+import {lettering} from './lettering.js'
 import * as T from 'three'
 import {pilot} from './pilot.js'
 import {transfers} from './transfer.js'
@@ -11,25 +12,51 @@ export function createScene(canvas,api){
  renderer.setClearColor(0,0)
  const scene=new T.Scene(),root=new T.Group(),camera=new T.PerspectiveCamera(34,1,.015,240)
  scene.add(root)
- const model=instrument(root),sky=surroundings()
- scene.add(sky.world);sky.vista.visible=true;renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFShadowMap
+ const letters=lettering()
+ const model=instrument(root,letters),sky=surroundings(letters)
+ scene.add(sky.world)
+ renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFShadowMap
  const flow=transfers(model,api.still)
  const walk=avenue({scene,root,model,camera,sky,api,renderer,replay:flow.play})
  const controls=pilot(walk),{keys,pad}=controls
  let lastShadow=-Infinity,lookX=0,lookY=0,width=0,height=0,moving,dirty=true,s,session=null,xr=null,previousPaint=-1
  const anchor=new T.Vector3()
- // Ajusta solo el cartel en el borde del móvil. El punto de la torre sigue en el mundo.
- function fitLabels(){
-   for(const {sprite} of model.pins){
+ const task = document.getElementById('flightTask')
+ const toolbar = document.getElementById('playTools')
+ let panel, toolbarBottom
+ function measureControls() {
+   panel = task.getBoundingClientRect()
+   toolbarBottom = toolbar.getBoundingClientRect().bottom
+   dirty = true
+ }
+ const resize = new ResizeObserver(measureControls)
+ resize.observe(task)
+ resize.observe(toolbar)
+ resize.observe(canvas.parentElement)
+
+ // Mantener los rótulos cerca de su azotea al volar por encima del distrito.
+ function fitLabels() {
+   for (const {sprite} of model.pins) {
      sprite.center.set(.5,.5)
-     if(!walk.flying||!sprite.visible||width>800)continue
+     if (!walk.flying || !sprite.visible) continue
      sprite.getWorldPosition(anchor).applyMatrix4(camera.matrixWorldInverse)
-     if(anchor.z>=-1)continue
-     const pixels=height*camera.projectionMatrix.elements[5]*sprite.scale.x*5/-anchor.z
-     const x=width*.5*(1+anchor.applyMatrix4(camera.projectionMatrix).x)
-     if(pixels>width*.7||x<0||x>width)continue
-     const margin=pixels*.5+7
-     sprite.center.x=.5+T.MathUtils.clamp((x-T.MathUtils.clamp(x,margin,width-margin))/pixels,-.37,.37)
+     if (anchor.z >= -1) continue
+     const scale = height * camera.projectionMatrix.elements[5] * root.scale.x / (-2 * anchor.z)
+     const pixels = Math.min(sprite.userData.width * scale, 186, width * .36)
+     const {image} = sprite.material.map
+     const ratio = image.height / image.width
+     sprite.scale.set(pixels / scale, pixels * ratio / scale, 1)
+     anchor.applyMatrix4(camera.projectionMatrix)
+     const x = width * .5 * (1 + anchor.x)
+     const y = height * .5 * (1 - anchor.y)
+     if (x < 0 || x > width || y < 0 || y > height) continue
+     const margin = pixels * .5 + 7
+     const targetX = T.MathUtils.clamp(x, margin, width - margin)
+     const underTask = targetX > panel.left - margin && targetX < panel.right + margin
+     const top = (underTask ? panel.bottom : toolbarBottom) + 6
+     const offset = top - y + pixels * ratio / 2
+     sprite.center.y += T.MathUtils.clamp(offset / (pixels * ratio), 0, 1.35)
+     sprite.center.x += T.MathUtils.clamp((x - targetX) / pixels, -.38, .38)
    }
  }
  const ray=new T.Raycaster(),mouse=new T.Vector2()
@@ -61,7 +88,6 @@ export function createScene(canvas,api){
  }
  canvas.onpointercancel=e=>{if(e.pointerId===moving?.pointer)moving=null}
  canvas.onpointerleave=()=>{walk.highlight(null);dirty=true}
- new ResizeObserver(()=>{dirty=true}).observe(canvas.parentElement)
  function center(){controls.clear();lookX=lookY=0;walk.center();dirty=true}
  function update(snap){
    s=snap;flow.update(s);dirty=true
@@ -70,7 +96,7 @@ export function createScene(canvas,api){
  }
  function restore(){
    xr?.dispose();xr=null;session=null
-   width=0;sky.shadow.visible=true
+   width=0
    walk.start(s);center();api.exit()
  }
  async function enter(){
@@ -79,7 +105,7 @@ export function createScene(canvas,api){
    session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']})
    try{
      controls.clear();walk.stop();model.compact(false);fitLabels()
-     dirty=true;sky.shadow.visible=false
+     dirty=true
      renderer.xr.setReferenceSpaceType('local')
      const floor=session.requestReferenceSpace('local-floor').catch(()=>null)
      await renderer.xr.setSession(session)
@@ -101,6 +127,7 @@ export function createScene(canvas,api){
      if(dialog&&controls.active)controls.clear()
      if(width!==canvas.clientWidth||height!==canvas.clientHeight){
        width=canvas.clientWidth;height=canvas.clientHeight
+       measureControls()
        if(!height||!width)return
        renderer.setSize(width,height,false)
        model.compact(width<560||height<500)
