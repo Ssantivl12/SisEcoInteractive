@@ -1,4 +1,4 @@
-const key='chronos-71ea51a24d6e'
+const key='chronos-c9e360a8d5bc'
 self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.add('./index.html')).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('chronos-')&&k!==key).map(k=>caches.delete(k)))).then(()=>clients.claim())))
 self.addEventListener('fetch',e=>{

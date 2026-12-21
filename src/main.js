@@ -35,10 +35,16 @@ function draw(){
  $('airRate').max=s.c.max;$('airRate').value=s.rate;$('airPct').textContent=pct(s.rate)
  $('airRate').style.setProperty('--pos',s.rate/s.c.max*100+'%')
 }
-function commit(){
+let storeRemote
+function persist(){
+ clearTimeout(storeRemote)
+ storeRemote=undefined
  const q=slot()
  q.history=[q.rate,...q.history.filter(v=>!same(q.rate,v))].slice(0,12)
- save('case'+id,q);save('id',id);link?.send()
+ save('case'+id,q);save('id',id)
+}
+function commit(){
+ persist();link?.send()
 }
 function rate(v,end=false){
  const q=slot()
@@ -153,7 +159,12 @@ content.onclick=e=>{
 
 
 const snap=()=>({id,rate:s.rate,expanded:false,challenge:null,ref:slot().ref})
-let connection='',storeRemote
+let connection=''
+// Una recarga puede llegar durante los 300 ms de espera de la tasa compartida.
+function flushRemote(){
+ if(storeRemote!==undefined)persist()
+}
+window.addEventListener('pagehide',flushRemote)
 function status(msg,paired,failed){
  connection=msg
  $('airSettings').classList.toggle('peer',paired)
@@ -164,16 +175,12 @@ function status(msg,paired,failed){
 function receive(state){
  if(!valid(state.id,state.rate))return
 
- if(id!==state.id){id=state.id;if(modal.open&&!$('room'))modal.close()}
+ if(id!==state.id){flushRemote();id=state.id;if(modal.open&&!$('room'))modal.close()}
 
  const q=slot();q.rate=state.rate;q.ref=state.ref
  if(q.ref!=null&&!q.pins.some(x=>same(x,q.ref)))q.pins.unshift(q.ref)
  clearTimeout(storeRemote)
- const receivedId=id
- storeRemote=setTimeout(()=>{
-   q.history=[q.rate,...q.history.filter(v=>!same(v,q.rate))].slice(0,12)
-   save('case'+receivedId,q)
- },300)
+ storeRemote=setTimeout(persist,300)
  draw()
  if(modal.open&&$('solveForm'))practice($('menuBack').onclick,$('guess').value)
  if(modal.open&&$('tryRate')){
