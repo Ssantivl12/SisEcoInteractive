@@ -1,0 +1,92 @@
+import {chromium} from 'playwright'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+import {answer,solve,cases,pct,cross} from '../src/model.js'
+
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+ for(const mobile of [false,true]){
+   const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'})
+   const errors=[]
+   p.on('pageerror',e=>errors.push(e.message))
+   p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+   const press=sel=>mobile?p.tap(sel):p.click(sel)
+   const shot=name=>p.screenshot({path:'checks/'+name+(mobile?'-mobile':'')+'.jpg',quality:95})
+   const fits=async()=>assert.ok(await p.locator('#modal').evaluate(m=>m.scrollWidth<=m.clientWidth+1))
+   await p.goto(pathToFileURL('dist/index.html').href)
+   await p.waitForSelector('body.in-flight')
+   await press('#airCases')
+   assert.equal(await p.locator('[data-simulate]').count(),13)
+   await fits()
+   await shot('exercises')
+   if(mobile){
+     await press('[data-page="35"]')
+     assert.equal(await p.isVisible('#page26'),false)
+     assert.equal(await p.isVisible('#page35'),true)
+     await press('[data-case="8"]')
+     await p.fill('#guess','25')
+     await press('#showSteps')
+     await press('#menuBack')
+     assert.equal(await p.inputValue('#guess'),'25')
+     await press('#menuBack')
+     assert.equal(await p.isVisible('#page35'),true)
+     await press('[data-page="26"]')
+   }
+   await press('[data-simulate="0"]')
+   assert.equal(await p.textContent('#airPct'),'15 %')
+   await press('#airScenarios')
+   await press('#fixRate')
+   await p.fill('#candidate','35')
+   assert.ok(await p.isDisabled('#tryRate button'))
+   await p.fill('#candidate','12,5')
+   assert.ok((await p.textContent('#prediction')).includes(answer(solve(0,12.5))))
+   assert.equal(await p.textContent('#airPct'),'15 %')
+   await fits()
+   await shot('scenarios')
+   await press('#seeHistory')
+   await press('[data-restore="0"]')
+   assert.ok((await p.textContent('.formula')).includes(answer(solve(0,0))))
+   assert.equal(await p.isVisible('.breakdown table'),false)
+   await shot('history')
+   await press('.breakdown summary')
+   assert.equal(await p.isVisible('.breakdown table'),true)
+   await fits()
+   await press('#menuBack')
+   assert.equal(await p.inputValue('#candidate'),'12,5')
+   assert.equal(await p.inputValue('#airRate'),'0')
+   await press('#tryRate button')
+   assert.equal(await p.inputValue('#airRate'),'12.5')
+   await press('#airScenarios')
+   await press('[data-run="'+cross+'"]')
+   assert.equal(await p.textContent('#airPct'),pct(cross))
+   await press('#airScenarios')
+   await fits()
+   await press('.recent [data-run="12.5"]')
+   await press('#airCases')
+   if(mobile)await press('[data-page="35"]')
+   await press('[data-simulate="10"]')
+   assert.equal(await p.textContent('#airPct'),pct(cases[10].rate))
+   await press('#airScenarios')
+   assert.equal(await p.locator('.preset').count(),2)
+   await p.fill('#candidate','5.1')
+   assert.ok(await p.isDisabled('#tryRate button'))
+   await press('#close')
+   await press('#airSettings')
+   await fits()
+   await shot('settings')
+   await press('#close')
+   if(mobile){
+     for(const [width,height] of [[320,640],[375,812],[667,375],[780,380],[844,390],[1024,768]]){
+       await p.setViewportSize({width,height})
+       const overlap=await p.evaluate(()=>{
+         const [a,b,c]=['#airScenarios','#flightTask','#airSettings'].map(k=>document.querySelector(k).getBoundingClientRect())
+         return a.right>c.left||a.bottom>b.top&&(a.right>b.left||b.right>c.left)
+       })
+       assert.equal(overlap,false,'Barra a '+width)
+     }
+   }
+   assert.deepEqual(errors,[])
+   await p.close()
+   console.log('OK · '+(mobile?'Móvil':'Portátil')+' · Simular, validar, previsualizar, recuperar y navegar')
+ }
+}finally{await browser.close()}

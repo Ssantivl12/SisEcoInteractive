@@ -1,0 +1,27 @@
+{
+  "name": "chronos-umss",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check:ui": "node test/browser.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "5.2.8",
+    "@fontsource/instrument-serif": "5.2.7",
+    "esbuild": "0.28.2",
+    "iwer": "2.9.2",
+    "lucide": "0.468.0",
+    "playwright": "1.66.1",
+    "three": "0.187.0"
+  }
+}

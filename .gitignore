@@ -1,0 +1,5 @@
+node_modules/
+.agents/skills/anatomy/
+checks/
+*.pem
+.env

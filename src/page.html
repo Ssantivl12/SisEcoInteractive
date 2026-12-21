@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#09142b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%236840d8'/%3E%3Cpath fill='white' d='M6 33V19l7-4v18zm10 0V11l8-5v27zm11 0V13l7 5v15z'/%3E%3C/svg%3E"><title>CHRONOS · Ciudad financiera</title>
+<style>/*STYLE*/</style></head>
+<body class="immersive boot exploring"><main><section id="stage"><div id="experience">
+ <div id="playTools">
+  <div class="tasks"><button id="airCases">@BookOpen Ejercicios</button><button id="airScenarios">@Layers Escenarios</button></div>
+  <div><button id="airSettings" aria-label="Ajustes" title="Ajustes">@Settings2 <span>Ajustes</span></button><button id="launchXR">@Glasses <span>Entrar en VR</span></button></div>
+ </div>
+ <div id="flightTask">
+  <button id="airSolve" title="Leer y resolver el ejercicio"><span></span><b>Resolver</b></button>
+  <div class="airLine"><label for="airRate">Tasa</label><input type="range" id="airRate" aria-label="Tasa en vuelo" min="0" max="30" step=".01" value="0"><button id="airPct" title="Escribir tasa" aria-label="Escribir tasa"></button></div>
+ </div><div id="guideArea"><span id="guide"></span><div id="transferInfo" hidden>
+   <div class="flowPair"><div><small id="fromName"></small><b id="fromAmount"></b></div>@ArrowRight<div><small id="toName"></small><b id="toAmount"></b></div></div>
+   <button id="holdFlow" aria-label="Pausar animación" title="Pausar animación">@Pause @Play</button>
+   <strong></strong>
+  </div><button id="repeatFlow" aria-label="Animar torres">@Play <span>Animar torres</span></button></div>
+ <div id="pilotPad"><div id="stick" role="group" aria-label="Palanca de movimiento"><div></div></div><button id="fly-up" aria-label="Subir">@ChevronUp</button><button id="fly-down" aria-label="Bajar">@ChevronDown</button></div>
+ <button id="streetMenu">@Map Destinos</button><button id="airCenter" title="Centrar vista" aria-label="Centrar vista">@Focus</button>
+</div><div id="world"><canvas id="canvas" tabindex="0" aria-label="Ciudad financiera. Arrastra para mirar, vuela con WASD y cambia la altura con Espacio y Shift."></canvas></div></section></main>
+<dialog id="modal" aria-labelledby="heading"><div class="dialoghead"><button id="menuBack" hidden aria-label="Volver">@ArrowLeft</button><div><div class="eyebrow" id="kicker"></div><h2 id="heading"></h2></div><button id="close" aria-label="Cerrar">@X</button></div><div id="content"></div></dialog>
+<div id="notice" role="status"></div>
+<script>/*SCRIPT*/</script></body></html>
