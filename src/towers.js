@@ -5,13 +5,15 @@ import * as T from 'three'
 const octagon=[[-.66,-1],[.66,-1],[1,-.66],[1,.66],[.66,1],[-.66,1],[-1,.66],[-1,-.66]]
 const circle=n=>Array.from({length:n},(_,i)=>[Math.cos(i*2*Math.PI/n),Math.sin(i*2*Math.PI/n)])
 const round=circle(20),hex=circle(6),square=[[-1,-1],[1,-1],[1,1],[-1,1]]
-const colors=[[.13,.78,1],[.72,.32,1],[1,.47,.1],[.28,.54,1],[.09,.94,.9]]
-export function towers(parent){
+const colors=[[1,.47,.63],[1,.12,.39],[1,.64,.21],[1,.72,.58],[.88,.38,.54]]
+export function towers(parent,letters){
  const time={value:0}
  const material=new T.ShaderMaterial({
-  uniforms:{time},side:T.DoubleSide,
+  uniforms:{time,letters:{value:letters}},side:T.DoubleSide,
   vertexShader:`
     attribute vec4 data;
+    attribute float column;
+    varying vec2 script;
     attribute vec3 tint;
     attribute vec3 pulse;
     varying vec3 wave;
@@ -19,6 +21,7 @@ export function towers(parent){
     varying vec3 glass;
     varying vec2 grid;
     void main(){
+      script=vec2(column,position.y);
       grid=uv;glass=tint;info=data;wave=pulse;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
@@ -27,6 +30,8 @@ export function towers(parent){
     varying vec3 glass;
     varying vec4 info;
     uniform float time;
+    uniform sampler2D letters;
+    varying vec2 script;
     varying vec3 wave;
     float hash(vec2 p){
       vec3 v=fract(p.xyx*vec3(.1031,.103,.0973));
@@ -41,9 +46,9 @@ export function towers(parent){
       float dist=abs(wave.x-wave.y);
       float band=wave.z*(1.-smoothstep(.012,.052,dist));
       float halo=wave.z*(1.-smoothstep(0.,.24,dist));
-      vec3 sparkle=halo*glass*.56+band*vec3(.84,1.,1.);
+      vec3 sparkle=halo*glass*.56+band*vec3(1.,.95,.77);
       if(type>.5){
-        vec3 c=type<1.5?vec3(.022,.046,.115)+base*.15:type<2.5?base:bright;
+        vec3 c=type<1.5?vec3(.071,.025,.042)+base*.16:type<2.5?base*.72:bright*.93;
         gl_FragColor=vec4(c+sparkle+bright*wave.z*.35,1.);return;
       }
       vec2 id=floor(grid),f=fract(grid);
@@ -54,24 +59,21 @@ export function towers(parent){
       float phases=sin(time*(.37+n*.67)+n*37.+level*4.);
       float on=smoothstep(.56,.65,n+.19*phases+.14*(level-.5));
       vec2 aa=clamp(fwidth(grid),.005,.4);
-      vec2 pane=smoothstep(vec2(.105,.16)-aa*.5,vec2(.105,.16)+aa*.5,edge);
-      float window=pane.x*pane.y;
-      float frame=1.-smoothstep(.016,.05+aa.y*.5,edge.y);
-      float side=min(grid.x,info.z-grid.x);
-      float strip=1.-smoothstep(.017,.113+aa.x*.35,side);
-      float glow=1.-smoothstep(0.,.31,side);
-      vec3 inside=vec3(.015,.028,.084)+base*(.14+.16*level);
-      vec3 lamp=mix(glass,vec3(1.,.94,.73),smoothstep(.76,.97,n)*.85);
-      vec3 color=inside+window*(.1*base+on*(.33+.52*n)*lamp);
-      color+=frame*glass*.33+glow*glass*.28;
-      color=mix(color,bright,strip*.91);
+      float frame=1.-smoothstep(.014,.04+aa.y*.4,edge.y);
+      float ink=texture2D(letters,vec2(-script.x*1.16,script.y*1.54)).r;
+      float fluting=.5+.5*cos(6.28318*grid.x);
+      float glint=pow(max(0.,sin(script.x*3.+script.y*.82+seed*.013)),6.);
+      vec3 lamp=mix(glass,vec3(1.,.88,.72),.55*glint+.31*on);
+      vec3 color=base*(.07+.11*fluting+.05*level);
+      color+=lamp*(.46+.94*light+.62*on)*ink;
+      color+=frame*glass*.16+bright*glint*.16;
       gl_FragColor=vec4(color+sparkle+wave.z*.17*glass,1.);
     }`
  })
  let mesh
  function build(parts){
    if(mesh){parent.remove(mesh);mesh.geometry.dispose()}
-   const positions=[],tints=[],uv=[],data=[],indices=[]
+   const positions=[],columns=[],tints=[],uv=[],data=[],indices=[]
    const spans=[]
    parts.forEach(({x,z,w,d,kind,floors,b,cap},j)=>{
      const color=colors[kind||[0,3,4,0][j%4]]
@@ -82,16 +84,20 @@ export function towers(parent){
        return shape.map(([a,t])=>[x+w*(dx+.5*r*(a*cs-t*sn)),y,z+d*(dz+.5*rz*(a*sn+t*cs))])
      }
      function join(bottom,top,style=0,cols=1){
+       let offset=0
        for(let k=0;k<bottom.length;k++){
          const next=(k+1)%bottom.length
          const a=bottom[k],b=bottom[next],c=top[next],e=top[k]
          const at=positions.length/3,dx=b[0]-a[0],dz=b[2]-a[2]
-         const light=.76+.19*dx/Math.max(.001,Math.hypot(dx,dz))+.08*dz
-         const count=Math.max(1,Math.round(Math.hypot(dx,dz)*cols*1.48))
+         const length=Math.hypot(dx,dz)
+         const light=.76+.19*dx/Math.max(.001,length)+.08*dz
+         const count=Math.max(1,Math.round(length*cols*1.48))
          for(const p of [a,b,c,e]){
            positions.push(...p);tints.push(...color);data.push(style,light,count,j*36+k)
+           columns.push(offset+(p===a||p===e?0:length))
            uv.push(p===a||p===e?0:count,p[1]*floors)
          }
+         offset+=length
          indices.push(at,at+2,at+1,at,at+3,at+2)
        }
      }
@@ -108,7 +114,7 @@ export function towers(parent){
      }
      let head=octagon,headSize=.67,rotation=0
      if(kind===1){
-       // Prisma violeta. Ocho nervios siguen una torsión de sesenta grados.
+       // Prisma carmesí. Ocho nervios siguen una torsión de sesenta grados.
        const arc=u=>Math.PI*u/3, radius=u=>.9-.14*Math.sin(u*Math.PI)
        for(let i=0;i<16;i++){
          const a=i/16,b=(i+1)/16
@@ -166,12 +172,6 @@ export function towers(parent){
      join(rim(octagon,.15,pad,0,dx),rim(octagon,.2,pad,0,dx),3)
      lid(octagon,.2,pad,0,dx)
      join(rim(octagon,.203,pad*.84,0,dx),rim(octagon,.203,pad*.56,0,dx),2)
-     if(kind||j%3===0){
-       const mastX=kind===2?-.17:-.225
-       const tip=kind?.47:.61
-       join(rim(square,.135,.055,0,mastX,-.1),rim(square,tip,.017,0,mastX,-.1),2)
-       join(rim(square,tip,.035,0,mastX,-.1),rim(square,tip+.04,.035,0,mastX,-.1),3)
-     }
      endSection(cap)
    })
    const geom=new T.BufferGeometry()
@@ -179,7 +179,7 @@ export function towers(parent){
    const pulse=new T.BufferAttribute(new Float32Array(positions.length),3).setUsage(T.DynamicDrawUsage)
    geom.setAttribute('pulse',pulse)
    geom.setAttribute('position',pos);geom.setIndex(indices)
-   for(const [name,values,size] of [['data',data,4],['tint',tints,3],['uv',uv,2]])geom.setAttribute(name,new T.Float32BufferAttribute(values,size))
+   for(const [name,values,size] of [['column',columns,1],['data',data,4],['tint',tints,3],['uv',uv,2]])geom.setAttribute(name,new T.Float32BufferAttribute(values,size))
    mesh=new T.Mesh(geom,material);mesh.castShadow=true;mesh.frustumCulled=false
    parent.add(mesh)
    return ()=>{

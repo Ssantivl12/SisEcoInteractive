@@ -53,9 +53,9 @@ export function traffic(vista){
        float spot=max(0.,1.-length(vec2(a*3.6,y)));
        float tail=smoothstep(-.04,.04,a)*(1.-smoothstep(0.,1.6,a));
        float alpha=spot*spot*2.3+tail*(1.-smoothstep(.02,.35,y))+.3*tail*(1.-y);
-       vec3 c=spec.x<0.?vec3(.92,.24,.52):vec3(.08,.8,1.);
+       vec3 c=spec.x<0.?vec3(.84,.22,.4):vec3(1.,.7,.39);
        c=mix(c,vec3(1.),smoothstep(.56,.86,spot));
-       gl_FragColor=vec4(c,min(1.,alpha)*pass*.81);
+       gl_FragColor=vec4(c,min(1.,alpha)*pass*.45);
      }`
  })
  mat.forceSinglePass=true

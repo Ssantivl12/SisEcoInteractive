@@ -12,7 +12,7 @@ Las comparaciones se guardan por ejercicio, navegador y dirección. Usa la misma
 
 ## La ciudad
 
-CHRONOS abre directamente en vuelo con el último ejercicio de este navegador. En la primera visita se ven once edificios, uno por cada año. El distrito central tiene fachadas luminosas y el entorno azul se mantiene en segundo plano. El violeta y el naranja destacan los años 4 y 11. En los demás ejercicios señalan el primer y el último periodo en las dos esquinas delanteras. Toca una torre para consultar su aporte.
+CHRONOS abre directamente en vuelo con el último ejercicio de este navegador. En la primera visita se ven once edificios, uno por cada año. Al acercarte verás que las fachadas y los lirios están tejidos con palabras como «capital», «interés» y «plazo». El rosa y el ámbar destacan los años 4 y 11. En los demás ejercicios señalan el primer y el último periodo en las dos esquinas delanteras. Toca una torre para consultar su aporte.
 
 - **Ejercicios** muestra los 13 problemas por página del material. En móvil, toca **Página 26** o **Página 35**. Elige el título para leer el enunciado y retomar la última tasa de ese ejercicio. El botón **Simular** de la lista inicia directamente el vuelo con la tasa del enunciado.
 - **Resolver** abre el ejercicio activo. Introduce dólares con hasta dos decimales o el número entero de semestres cuando se pide el plazo. Usa **Comprobar** o **Ver cálculo**. La flecha de regreso conserva tu respuesta. Puedes simular con la tasa indicada en el botón.
@@ -23,7 +23,7 @@ CHRONOS abre directamente en vuelo con el último ejercicio de este navegador. E
 
 ## Qué muestra cada torre
 
-El vestíbulo permanece fijo. El cuerpo cambia de altura y la cubierta, las antenas y el letrero lo acompañan. Una franja de luz identifica el periodo en movimiento. **Animar torres** repite la explicación con la tasa actual. Cuando está activada la preferencia de movimiento reducido, las torres pasan directamente al resultado.
+El vestíbulo permanece fijo. El cuerpo cambia de altura y la cubierta, la flor y el letrero lo acompañan. Los pétalos se abren al convertir el importe de ese periodo. Una franja de luz identifica el periodo en movimiento. **Animar torres** repite la explicación con la tasa actual. Cuando está activada la preferencia de movimiento reducido, las torres pasan directamente al resultado.
 
 - **Valor presente.** La altura parte de la cuota del periodo t y termina en su valor de hoy, calculado como cuota ÷ (1 + i)ᵗ. Al 0 % las alturas se conservan.
 - **Acumulación.** La cuota crece hasta la fecha final N según cuota × (1 + i)ᴺ⁻ᵗ. El último depósito ya está en esa fecha.
@@ -44,7 +44,7 @@ Las 1.012 manzanas de fondo tienen edificios, incluidas las del perímetro y las
 ## Guion para la feria
 
 1. En **Ejercicios**, pulsa **Simular** junto a **Ciudad financiera**. Pregunta cuál vale más al 15 % anual, $2.100 dentro de cuatro años o $4.200 dentro de once.
-2. Sigue las torres violeta y naranja. La primera queda en $1.200,68 y la segunda en $902,76. La diferencia es $297,92. Los $29.700 nominales de los once años equivalen a $12.019,13 hoy.
+2. Sigue las torres rosa y ámbar. La primera queda en $1.200,68 y la segunda en $902,76. La diferencia es $297,92. Los $29.700 nominales de los once años equivalen a $12.019,13 hoy.
 3. En **Escenarios**, guarda el 15 % como base. Prueba **Equilibrio**. Ambos aportes se igualan cuando (1 + i)⁷ = 2. Se usa la tasa exacta aunque se muestre como 10,409 %.
 4. Vuelve al 15 % con **Del ejercicio**. Elige **Resolver → Ver cálculo** para consultar la fórmula y la tabla por periodo.
 
@@ -82,9 +82,9 @@ Con el servidor local funcionando, un cable de datos, ADB instalado y el modo de
 
 Los 13 casos corresponden a Emir Vargas, *Valor del dinero en el tiempo*, unidad 2, página impresa 26, ejercicios 11 a 16, y página 35, ejercicios 1 a 7. El motor adapta los supuestos de SistEco a flujos vencidos. En los préstamos, el último pago sustituye la cuota de liquidación. En el ejercicio 3 de la página 35 se informa el primer plazo que cubre la meta, con el acumulado anterior. Para la meta de ahorro se limita el control al 8,8 % para conservar depósitos positivos.
 
-La geometría se genera con Three.js. La animación de las fachadas adapta la curva de movimiento del ejemplo turning-dial de [Anatomy](https://github.com/wheresryan22/anatomy). Los importes y las alturas proceden del mismo cálculo. El dibujo isométrico del desglose usa el kit de Anatomy. Consulta las [licencias](dist/LICENSES.txt).
+La geometría se genera con Three.js. Las letras sobre los pétalos y la mariposa azul se inspiran en el [ramo digital de @halilcolak.dev](https://www.tiktok.com/@halilcolak.dev/video/7720131874131102984). La animación de las fachadas adapta la curva de movimiento del ejemplo turning-dial de [Anatomy](https://github.com/wheresryan22/anatomy). Los importes y las alturas proceden del mismo cálculo. El dibujo isométrico del desglose usa el kit de Anatomy. Consulta las [licencias](dist/LICENSES.txt).
 
-## Comprobación de la versión c3e42f7f70f5
+## Comprobación de la simulación
 
 Desde la carpeta fuente, usa Node 22 o superior, `npm ci` y `node build.mjs`. Los recorridos de navegador requieren Chrome.
 
@@ -94,6 +94,6 @@ Desde la carpeta fuente, usa Node 22 o superior, `npm ci` y `node build.mjs`. Lo
 - `node test/browser.mjs` comprueba el enlace entre dos navegadores y la recarga sin conexión.
 - `node test/avenue.mjs` y `node test/quest-flow.mjs` usan Quest 3 emulada en IWER para verificar entrada, menús, selección, mandos, animación y salida al vuelo.
 - `node test/city.mjs` captura el inicio al 15 %, una vista cenital a 139 m, dos vistas laterales y las pantallas estrecha y táctil. La prueba de manzanas comprueba la ocupación de cada parcela, la separación entre edificios y el espacio libre para las avenidas y el vuelo.
-- `node test/cost.mjs` cuenta llamadas de dibujo y triángulos de un fotograma de escritorio. El mapa de sombras se actualiza a intervalos durante el movimiento. El coste puede variar entre fotogramas. En Chrome a 1366 × 768 se observaron 23 llamadas de dibujo y 42.830 triángulos en vuelo, frente a 23 llamadas y 38.978 triángulos con la distribución anterior. Durante la explicación se midieron 23 llamadas y 42.892 triángulos en el fotograma muestreado.
+- `node test/cost.mjs` cuenta llamadas de dibujo y triángulos de un fotograma de escritorio. El mapa de sombras se actualiza a intervalos durante el movimiento. En Chrome a 1366 × 768, la ciudad con once torres registró 30 llamadas y 68.570 triángulos en vuelo. Durante la conversión de los flujos se midieron 30 llamadas y 68.632 triángulos. El coste puede variar entre fotogramas.
 
 Pendiente en el equipo físico de la feria verificar la comodidad, la legibilidad y la frecuencia de imagen del visor, el enlace por USB o red, y el despliegue del homelab.

@@ -42,7 +42,7 @@ export function pulse(root){
    mv.xy+=position.xy*length(modelMatrix[0].xyz)*.76*radius;gl_Position=projectionMatrix*mv;}`,
    fragmentShader:`varying vec2 v;varying vec3 tint;void main(){float a=max(0.,1.-2.*length(v));gl_FragColor=vec4(tint,a*a*1.46);}`
  }),N)
- const neon=[0x65efff,0xd69aff,0xff9759,0xe692ff]
+ const neon=[0xfbac75,0xf1879c,0xffda98,0xfc608d]
  const shirts=[0x57e3dc,0xff9575,0xc1a1ff,0xfcc863,0xffcce1,0x7c97ff]
  const skin=[0xd09273,0xffc197,0x995d46,0xc1825c]
  const color=new T.Color()

@@ -1,3 +1,6 @@
+import {morpho} from './morpho.js'
+import {lettering} from './lettering.js'
+import {garden} from './garden.js'
 import * as T from 'three'
 import {money,markers,period} from './model.js'
 import {towers} from './towers.js'
@@ -39,24 +42,24 @@ export function instrument(root){
  const shapes={box:new T.BoxGeometry(),rod:new T.CylinderGeometry(1,1,1,7),leaf:new T.IcosahedronGeometry(1,0),pine:new T.ConeGeometry(1,1,7)}
  const mat=new T.MeshLambertMaterial(),slots=group(root),parts=[]
  const {box,rod,ball,put,build}=kit(root,shapes,mat)
- const white=0x70d0ff,stone=0x092349,steel=0x468ec8,road=0x030c26,ink=0x08152d,sea=0x08215a
+ const white=0xebcdb0,stone=0x34232d,steel=0xb9897b,road=0x120e13,ink=0x1c151e,sea=0x19262b
  let seed=7367
  function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
- const sun=new T.DirectionalLight(0xffe9ff,1.82)
+ const sun=new T.DirectionalLight(0xfff3e8,1.82)
  sun.position.set(-7,14,8);sun.castShadow=true
  Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:.1,far:40})
  sun.shadow.camera.updateProjectionMatrix()
  sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.00025;sun.shadow.normalBias=.019;sun.shadow.radius=2
- root.add(new T.HemisphereLight(0xdedaff,0xb8a7ff,1.98),sun,sun.target)
+ root.add(new T.HemisphereLight(0xffefe6,0xe7bac5,1.98),sun,sun.target)
  // Corte del terreno y paseo fluvial.
- box(0,-.56,0,14,.42,9,0x181631)
- box(0,-.32,-.79,14,.32,7.42,0x174da4)
- for(const y of [-.49,-.61])box(0,y,0,14.02,.026,9.02,0x2defff)
+ box(0,-.56,0,14,.42,9,0x25131d)
+ box(0,-.32,-.79,14,.32,7.42,0x643047)
+ for(const y of [-.49,-.61])box(0,y,0,14.02,.026,9.02,0xe9ab94)
  box(0,-.1,-.79,14,.12,7.42,stone)
  box(0,-.28,3.71,14,.17,1.58,sea)
  box(0,-.07,2.91,14,.1,.13,white)
- for(let i=0;i<100;i++)box(rnd()*13.7-6.85,-.193,3.04+rnd()*1.4,.045+rnd()*.3,.005,.015+rnd()*.02,i%3?0x295deb:0x46cbff)
- for(let i=-13;i<14;i++)box(i*.5,-.18,2.94,.047,.26,.07,0x4290c8)
+ for(let i=0;i<100;i++)box(rnd()*13.7-6.85,-.193,3.04+rnd()*1.4,.045+rnd()*.3,.005,.015+rnd()*.02,i%3?0x31565a:0x9dbba4)
+ for(let i=-13;i<14;i++)box(i*.5,-.18,2.94,.047,.26,.07,0x977266)
  // Avenidas, pasos de peatones y carril bici.
  for(const z of [-3.86,-.39]){
    box(0,-.032,z,14,.018,1.03,road)
@@ -72,7 +75,7 @@ export function instrument(root){
  }
  box(0,-.023,2.46,11.44,.032,.32,0x1e1832)
  for(let i=-18;i<19;i++)box(i*.3,.0,2.46,.115,.008,.02,white)
- const greens=[0x11428a,0x115879,0x094774,0x3d3196,0x0d669a,0x1754b1]
+ const greens=[0x573240,0x945064,0x315b47,0xe27990,0x527451,0xbf546c]
  const trunk=rod,leaf=put,crown=ball
  const avenueTrees=group(root),smallTrees=kit(avenueTrees,shapes,mat)
  function tree(x,z,k=1,mini=false){
@@ -82,8 +85,10 @@ export function instrument(root){
    if(rnd()<.29){
      put('pine',x,.62*k,z,.205*k,.78*k,.205*k,tone)
    }else{
-     ball(x,.54*k,z,.24*k,.31*k,tone)
-     ball(x+.07*k,.7*k,z-.04*k,.16*k,.19*k,tone)
+     ball(x,.54*k,z,.21*k,.21*k,tone)
+     ball(x+.075*k,.68*k,z-.04*k,.17*k,.185*k,tone)
+     ball(x-.12*k,.64*k,z+.07*k,.16*k,.14*k,tone)
+     ball(x+.13*k,.54*k,z+.04*k,.14*k,.13*k,tone)
    }
  }
  function lamp(x,z){
@@ -101,24 +106,24 @@ export function instrument(root){
  for(const x of [-6.83,6.83]){
    for(let i=0;i<14;i++)tree(x,i*.495-3.98,.62+rnd()*.8)
    for(const z of [-2.1,1.3]){
-     box(.795*x,-.005,z,.48,.09,1.79,0x22475b)
+     box(.795*x,-.005,z,.48,.09,1.79,0x253c30)
      for(let i=-1;i<=1;i++)tree(.796*x,z+i*.55,1.04+rnd()*.64)
    }
  }
  // Corredor de luces del frente fluvial y embarcaderos.
- box(0,-.045,4.185,14,.142,.56,0x031539)
- for(const z of [3.91,4.46])box(0,.033,z,14,.016,.022,0x36cfff)
- for(let i=-17;i<=17;i++)box(i*.4,.035,4.185,.18,.01,.012,0x74bfff)
+ box(0,-.045,4.185,14,.142,.56,0x150f19)
+ for(const z of [3.91,4.46])box(0,.033,z,14,.016,.022,0xffb78d)
+ for(let i=-17;i<=17;i++)box(i*.4,.035,4.185,.18,.01,.012,0xed8990)
  for(const x of [-4.48,2.64]){
-   for(let j=0;j<11;j++)box(x,.001,2.98+j*.091,.56,.072,.081,0x2755a3)
-   for(const a of [-.245,.245])for(const z of [3.21,3.88])rod(x+a,-.035,z,.041,.31,0x0f245d)
+   for(let j=0;j<11;j++)box(x,.001,2.98+j*.091,.56,.072,.081,0x885f57)
+   for(const a of [-.245,.245])for(const z of [3.21,3.88])rod(x+a,-.035,z,.041,.31,0x492f30)
  }
  build();smallTrees.build()
  // Trazas de los buses que rodean el área del ejercicio, sin posprocesado por ojo.
  const traces=painted(1536,960,(c,w,h)=>{
    c.scale(w/14,h/9);c.translate(7,4.5)
-   c.shadowBlur=9;c.shadowColor='#076bff'
-   for(const [offset,width,color] of [[0,.028,'#2975ff'],[.055,.009,'#53ebff'],[-.05,.008,'#45e5ff']]){
+   c.shadowBlur=9;c.shadowColor='#f14072'
+   for(const [offset,width,color] of [[0,.028,'#ec7e8e'],[.055,.009,'#ffd3b0'],[-.05,.008,'#f597a2']]){
      c.lineWidth=width;c.strokeStyle=color
      for(const z of [-4.32,-3.29,-.93,.11,2.65]){
        c.beginPath();c.moveTo(-6.81,z+offset);c.lineTo(6.81,z+offset);c.stroke()
@@ -129,15 +134,16 @@ export function instrument(root){
    }
    c.shadowBlur=0
    for(let i=0;i<760;i++){
-     c.fillStyle=i%3?'#1c89ff':'#53faff'
+     c.fillStyle=i%3?'#c86583':'#ffcf94'
      const z=[-4.32,-3.29,-.93,.11,2.65][i%5]
      c.fillRect(rnd()*13.6-6.8,z+(rnd()-.5)*.39,rnd()*.15,.012)
    }
  })
  const tracks=new T.Mesh(new T.PlaneGeometry(14,9),basic(traces,{transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
  tracks.rotation.x=-Math.PI/2;tracks.position.y=.009;root.add(tracks)
- const people=pulse(root),architecture=towers(root)
- const animate=t=>{people(t);architecture.tick(t)}
+ const letters=lettering(),flowers=garden(root,letters)
+ const butterfly=morpho(root),people=pulse(root),architecture=towers(root,letters)
+ const animate=t=>{butterfly(t);flowers.tick(t);people(t);architecture.tick(t)}
  animate.street=people.street
  let walking=false,air=false,updateBatch=()=>{}
  // Agrupar torres por geometría. Solo cambian las filas Y de las matrices.
@@ -182,11 +188,11 @@ export function instrument(root){
    }
  }
  const pins=[]
- for(const [j,color] of [[3,'#6333cc'],[10,'#d94c23']]){
+ for(const j of [3,10]){
    const map=painted(512,256,()=>{})
    map.generateMipmaps=false;map.minFilter=T.LinearFilter
    const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,depthTest:false}))
-   sprite.userData.index=j;sprite.renderOrder=5;sprite.scale.set(2.22,1.11,1);root.add(sprite);pins.push({sprite,j,color})
+   sprite.userData.index=j;sprite.renderOrder=5;sprite.scale.set(2.22,1.11,1);root.add(sprite);pins.push({sprite,j})
  }
  // Un único rótulo sigue la torre que se está convirtiendo.
  const badgeMap=painted(768,336,()=>{})
@@ -199,18 +205,18 @@ export function instrument(root){
    const {name,origin,target,from,to,index}=reading
    badge.userData.index=activePin.j=index
    const c=badgeMap.image.getContext('2d')
-   const edge=parts[index].kind===1?'#dbbeff':parts[index].kind===2?'#ffb576':'#74f6ff'
+   const edge=parts[index].kind===1?'#ff93b7':parts[index].kind===2?'#ffca84':'#ffcfbf'
    c.clearRect(0,0,768,336)
    c.fillStyle=edge;c.beginPath();c.roundRect(5,5,758,280,49);c.fill()
    c.beginPath();c.moveTo(333,280);c.lineTo(384,335);c.lineTo(435,280);c.fill()
-   c.fillStyle='#06162f';c.beginPath();c.roundRect(14,14,740,262,41);c.fill()
+   c.fillStyle='#180e15';c.beginPath();c.roundRect(14,14,740,262,41);c.fill()
    c.textAlign='center';c.fillStyle=edge
    if(vr){
-     c.font='bold 57px Arial';c.fillText(origin.replace(' · Original','')+'   →   '+target,384,98,690)
-     c.fillStyle='#fff';c.font='bold 88px Arial';c.fillText(money(from)+'  →  '+money(to),384,210,697)
+     c.font='bold 57px monospace';c.fillText(origin.replace(' · Original','')+'   →   '+target,384,98,690)
+     c.fillStyle='#fff';c.font='bold 88px monospace';c.fillText(money(from)+'  →  '+money(to),384,210,697)
    }else{
-     c.font='bold 68px Arial';c.fillText(name.toUpperCase(),384,104,680)
-     c.fillStyle='#fff';c.font='bold 110px Arial';c.fillText(money(values[index]),384,230,693)
+     c.font='bold 68px monospace';c.fillText(name.toUpperCase(),384,104,680)
+     c.fillStyle='#fff';c.font='bold 110px monospace';c.fillText(money(values[index]),384,230,693)
    }
    badgeMap.needsUpdate=true
  }
@@ -237,8 +243,8 @@ export function instrument(root){
      const base=group(slots),b=group(slots),cap=group(slots)
      for(const el of [base,b,cap])el.position.set(x,0,z)
      const ground=kit(base,shapes,mat)
-     const tone=kind===1?0x9757ff:kind===2?0xff7839:[0x107bc0,0x2668dd,0x0e97b8,0x285abc][j%4]
-     ground.box(0,.035,0,w+.16,.137,d+.17,0x363453)
+     const tone=kind===1?0xff4084:kind===2?0xffb247:[0xe899ae,0xd69681,0xef638a,0xad687e][j%4]
+     ground.box(0,.035,0,w+.16,.137,d+.17,0x714555)
      ground.box(0,.122,0,w+.13,.055,d+.15,white)
      ground.box(0,.235,0,w*.95,.186,d*.95,ink)
      ground.box(0,.26,d*.515,w*.47,.04,.199,tone)
@@ -250,7 +256,8 @@ export function instrument(root){
      tube.userData.index=j;parts.push({x,z,w,d,b,cap,tube,base,floors,kind,portX:x+(!kind&&j%4===1?.265*w:0)})
    }
    pack()
-   reshape=architecture.build(parts)
+   const resize=architecture.build(parts),bloom=flowers.plant(parts)
+   reshape=()=>{resize();bloom()}
  }
  let snapshot
  function set(s,amounts){
@@ -266,13 +273,13 @@ export function instrument(root){
    if(reading){paintReading();return}
    const s=snapshot
    for(const [index,{sprite,j}] of pins.entries()){
-     const map=sprite.material.map,c=map.image.getContext('2d'),tone=index===0?'#dbbeff':'#ffae73'
+     const map=sprite.material.map,c=map.image.getContext('2d'),tone=index===0?'#ff93b7':'#ffce88'
      c.clearRect(0,0,512,256)
      c.fillStyle=tone;c.beginPath();c.roundRect(4,2,504,212,36);c.fill()
      c.beginPath();c.moveTo(207,207);c.lineTo(256,256);c.lineTo(305,207);c.fill()
-     c.fillStyle=index===0?'#341369':'#451f24';c.beginPath();c.roundRect(11,9,490,198,29);c.fill()
-     c.textAlign='center';c.fillStyle=tone;c.font='bold 59px Arial';c.fillText(period(s.c,j+1).toUpperCase(),256,83,456)
-     c.font='bold 78px Arial';c.fillStyle='white';c.fillText(money(values[j]),256,173,449)
+     c.fillStyle=index===0?'#260d19':'#27150e';c.beginPath();c.roundRect(11,9,490,198,29);c.fill()
+     c.textAlign='center';c.fillStyle=tone;c.font='bold 59px monospace';c.fillText(period(s.c,j+1).toUpperCase(),256,83,456)
+     c.font='bold 78px monospace';c.fillStyle='white';c.fillText(money(values[j]),256,173,449)
      map.needsUpdate=true
    }
  }
@@ -293,14 +300,14 @@ export function instrument(root){
      if(sprite.visible){
        const {x,z,cap}=parts[j],width=smallDisplay&&air?3.21:2.22
        sprite.scale.set(width,width/2,1)
-       sprite.position.set(x,cap.position.y+.55+width/4,z)
+       sprite.position.set(x,cap.position.y+.68+width/4,z)
      }
    }
    badge.visible=!!reading
    if(reading){
      const {portX,z,cap}=parts[reading.index],width=vr?4.9:smallDisplay?3.26:2.32
      badge.scale.set(width,width*336/768,1)
-     badge.position.set(portX,cap.position.y+.55+badge.scale.y/2,z)
+     badge.position.set(portX,cap.position.y+.68+badge.scale.y/2,z)
    }
    const focus=parts[reading?.index??(highlight>=0?highlight:peak)]
    lampRing.visible=!!focus

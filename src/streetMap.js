@@ -23,21 +23,21 @@ export function streetMap(scene,model){
    prior=key;rate=pct(s.rate)
    if(!plate.visible)el.setAttribute('aria-label','Posición '+Math.round(head.x)+', '+Math.round(head.z)+' m · Orientación '+Math.round(-yaw*180/Math.PI)+'° · Altitud '+Math.round(head.y)+' m · Tasa '+rate)
    c.clearRect(0,0,624,384)
-   rect(0,0,624,384,36,'#07152eea')
-   c.textAlign='left';c.font='bold 33px Arial';c.fillStyle='#f5f2ff';c.fillText('EJ. '+s.c.number+'    /    '+Math.round(head.y)+' m',31,46)
-   c.textAlign='right';c.fillStyle='#91e6ff';c.fillText(rate,593,46)
+   rect(0,0,624,384,36,'#130e10ea')
+   c.textAlign='left';c.font='bold 33px monospace';c.fillStyle='#ffeede';c.fillText('EJ. '+s.c.number+'    /    '+Math.round(head.y)+' m',31,46)
+   c.textAlign='right';c.fillStyle='#ffb98d';c.fillText(rate,593,46)
    // Conserva la dirección al distrito incluso cuando el vuelo sale de la manzana.
    const scale=Math.max(.57,Math.min(1,68/Math.abs(head.x),33/Math.abs(head.z)))
    c.save()
    c.translate(312,215);c.scale(scale,scale);c.translate(-312,-215)
-   rect(32,62,560,282,12,'#164a7d')
-   rect(32,339,560,19,7,'#6eb7e3')
-   for(const z of [-2.09,1.16])rect(X(-56),Z(z*10)-40,447,80,7,'#071938')
+   rect(32,62,560,282,12,'#492e36')
+   rect(32,339,560,19,7,'#bd7868')
+   for(const z of [-2.09,1.16])rect(X(-56),Z(z*10)-40,447,80,7,'#1d1217')
    for(const part of model.parts){
      const {x,z,w,d}=part
-     rect(X(x*10)-w*18,Z(z*10)-d*17,w*36,d*34,5,'#62cfff')
+     rect(X(x*10)-w*18,Z(z*10)-d*17,w*36,d*34,5,'#e6aca2')
    }
-   c.textAlign='center';c.font='bold 31px Arial'
+   c.textAlign='center';c.font='bold 31px monospace'
    for(const j of markers(s)){
      const {x,z}=model.parts[j],xx=X(x*10),zz=Z(z*10)
      rect(xx-26,zz-26,52,52,14,'#fff');rect(xx-24,zz-24,48,48,12,accent(s,j+1))
@@ -45,18 +45,18 @@ export function streetMap(scene,model){
    }
    if(index!=null){
      const {x,z}=model.parts[index]
-     c.strokeStyle='#afffed';c.lineWidth=6;c.beginPath()
+     c.strokeStyle='#ffe1a4';c.lineWidth=6;c.beginPath()
      c.arc(X(x*10),Z(z*10),36,0,2*Math.PI);c.stroke()
    }
    c.restore()
    const dx=(X(head.x)-312)*scale,dz=(Z(head.z)-215)*scale
    const outer=Math.max(1,Math.abs(dx)/285,Math.abs(dz)/137)
    c.save();c.translate(312+dx/outer,215+dz/outer);c.rotate(-yaw)
-   c.lineWidth=5;c.strokeStyle='#301a67';c.fillStyle='#fff'
+   c.lineWidth=5;c.strokeStyle='#9d2855';c.fillStyle='#fff'
    c.beginPath();c.moveTo(0,-22);c.lineTo(15,14);c.lineTo(0,8);c.lineTo(-15,14);c.closePath();c.stroke();c.fill();c.restore()
    if(readout){
-     rect(15,311,594,63,18,'#09152df5')
-     c.font='bold 38px Arial';c.fillStyle='#92ffe7';c.fillText(readout,312,355,555)
+     rect(15,311,594,63,18,'#1d1217f5')
+     c.font='bold 38px monospace';c.fillStyle='#ffd692';c.fillText(readout,312,355,555)
    }
    map.needsUpdate=true
  }

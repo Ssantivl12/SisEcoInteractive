@@ -14,9 +14,9 @@ export function avenue({scene,root,model,camera,sky,api,renderer,replay}){
  map.generateMipmaps=false;map.minFilter=T.LinearFilter
  const panel=new T.Mesh(new T.PlaneGeometry(1.28,.72),basic(map,{transparent:true,depthTest:false,depthWrite:false}))
  panel.renderOrder=20;panel.visible=false;scene.add(panel)
- const dot=new T.Mesh(new T.RingGeometry(.31,.39,48),new T.MeshBasicMaterial({color:0x7550ef,side:T.DoubleSide}))
+ const dot=new T.Mesh(new T.RingGeometry(.31,.39,48),new T.MeshBasicMaterial({color:0xff6399,side:T.DoubleSide}))
  dot.rotation.x=-Math.PI/2;dot.visible=false;scene.add(dot)
- const frame=new T.Mesh(new T.BoxGeometry(),new T.MeshBasicMaterial({transparent:true,opacity:.18,color:0xc1a3ff,depthWrite:false}))
+ const frame=new T.Mesh(new T.BoxGeometry(),new T.MeshBasicMaterial({transparent:true,opacity:.18,color:0xffafba,depthWrite:false}))
  frame.visible=false;scene.add(frame)
  const ribbonMap=painted(1408,172,()=>{}),ribbonCtx=ribbonMap.image.getContext('2d')
  const ribbon=new T.Mesh(new T.PlaneGeometry(1.44,.176),basic(ribbonMap,{transparent:true,depthWrite:false,depthTest:false}))
@@ -24,9 +24,9 @@ export function avenue({scene,root,model,camera,sky,api,renderer,replay}){
  let held=null,eyeLevel=1.66,airTargets=[],pitchOffset=.135
  function caption(a,b){
    const ctx=ribbonCtx
-   ctx.clearRect(0,0,1408,172);ctx.fillStyle='#201637ed';ctx.beginPath();ctx.roundRect(0,0,1408,172,36);ctx.fill()
+   ctx.clearRect(0,0,1408,172);ctx.fillStyle='#24141ced';ctx.beginPath();ctx.roundRect(0,0,1408,172,36);ctx.fill()
    ctx.textAlign='center';ctx.font='bold 49px Arial';ctx.fillStyle='#ffffff';ctx.fillText(a,704,69,1340)
-   ctx.fillStyle='#deccff';ctx.font='40px Arial';ctx.fillText(b,704,132,1340)
+   ctx.fillStyle='#ffddde';ctx.font='40px Arial';ctx.fillText(b,704,132,1340)
    ribbonMap.needsUpdate=true;ribbon.position.copy(head);ribbon.rotation.set(0,viewerYaw,0,'YXZ')
    ribbon.translateZ(-1.57);ribbon.position.y+=!held?.dragging?.7:-.53;ribbon.rotation.x=!held?.dragging?.42:-.31;ribbon.visible=true;ribbon.updateMatrixWorld(true)
  }
@@ -55,16 +55,16 @@ export function avenue({scene,root,model,camera,sky,api,renderer,replay}){
    const base=api.ref(),preview=solve(s.id,proposed),c=s.c
    text('Escenarios',52,74,'bold 52px Arial')
    ctx.textAlign='right'
-   text('Ej. '+c.number+' · '+c.title,1227,72,'37px Arial','#cdbaff',765)
+   text('Ej. '+c.number+' · '+c.title,1227,72,'37px Arial','#fda9be',765)
    const select=v=>{proposed=Math.max(0,Math.min(c.max,v));drawPanel()}
    rowOf(presets(c).map(({label,rate})=>[label+' · '+pct(rate),()=>select(rate),rate===proposed]),109)
    ctx.textAlign='left'
-   text('Tasa '+c.freq,51,278,'33px Arial','#b7c9ef',305)
+   text('Tasa '+c.freq,51,278,'33px Arial','#e1c9c6',305)
    text(pct(proposed),51,358,'bold 60px Arial','#fff',300)
-   text(c.label,384,278,'33px Arial','#b7c9ef',390)
-   text(answer(preview),384,358,'bold 57px Arial','#95ffe2',390)
-   text('Cambio frente al '+pct((base||s).rate),835,278,'33px Arial','#b7c9ef',390)
-   text(delta(preview,base||s),835,358,'bold 49px Arial','#dbcdff',390)
+   text(c.label,384,278,'33px Arial','#e1c9c6',390)
+   text(answer(preview),384,358,'bold 57px Arial','#ffcf87',390)
+   text('Cambio frente al '+pct((base||s).rate),835,278,'33px Arial','#e1c9c6',390)
+   text(delta(preview,base||s),835,358,'bold 49px Arial','#ffacbb',390)
    const adjust=d=>select(Math.round((proposed+d)*1000)/1000)
    rowOf([['− 0,1',()=>adjust(-.1)],['+ 0,1',()=>adjust(.1)],[base?.rate===proposed?'Quitar base':'Guardar como base',()=>base?.rate===proposed?api.clearRef():api.pin(proposed)]],405)
    rowOf([['Menú',()=>openSheet('menu')],['Resolver',()=>openSheet('lesson')],['Simular al '+pct(proposed),()=>simulate(proposed),true]],554)
@@ -75,7 +75,7 @@ export function avenue({scene,root,model,camera,sky,api,renderer,replay}){
    if(sheet==='list'){
      text('Ejercicios   /   Unidad 2',55,86,'bold 56px Arial')
      ctx.textAlign='right'
-     text('Pág. '+cases[page*6].page+'    ·    '+(page+1)+' / '+Math.ceil(cases.length/6),1220,83,'36px Arial','#cdbaff')
+     text('Pág. '+cases[page*6].page+'    ·    '+(page+1)+' / '+Math.ceil(cases.length/6),1220,83,'36px Arial','#fda9be')
      for(let r=0;r<3;r++){
        const start=page*6+r*2
        const items=cases.slice(start,start+2).map(item=>[
@@ -89,17 +89,17 @@ export function avenue({scene,root,model,camera,sky,api,renderer,replay}){
    }else{
      const other=api.ref()
      text('Ej. '+c.number+'   ·   '+c.title,51,76,'bold 46px Arial','#fff',785)
-     ctx.textAlign='right';text(pct(s.rate)+' '+c.freq,1227,75,'bold 38px Arial','#90f9e6',375)
+     ctx.textAlign='right';text(pct(s.rate)+' '+c.freq,1227,75,'bold 38px Arial','#ffc68e',375)
      ctx.textAlign='left'
      let line='',y=145
      ctx.font='37px Arial'
      for(const word of c.question.split(' ')){
-       if(ctx.measureText(line+word).width>1165){text(line,52,y,'37px Arial','#e0d8ff');line='';y+=47}
+       if(ctx.measureText(line+word).width>1165){text(line,52,y,'37px Arial','#fce0e1');line='';y+=47}
        line+=word+' '
      }
-     text(line,52,y,'37px Arial','#e0d8ff')
+     text(line,52,y,'37px Arial','#fce0e1')
      const summary=showAnswer?c.label+'   '+answer(s)+(other?'   ·   '+delta(s,other)+' frente al '+pct(other.rate):''):'Ajusta la tasa y comprueba tu resultado.'
-     text(summary,52,368,'bold 40px Arial',showAnswer?'#92ffe7':'#bda6ff')
+     text(summary,52,368,'bold 40px Arial',showAnswer?'#ffcf87':'#ff99af')
      const adjust=d=>api.rate(Math.round((s.rate+d)*1000)/1000,true)
      rowOf([['− 0,1',()=>adjust(-.1)],['+ 0,1',()=>adjust(.1)],['Original '+pct(c.rate),()=>api.rate(c.rate,true)],[other?.rate===s.rate?'Fijado':'Fijar',()=>api.pin(s.rate)]],411)
      rowOf([['Ejercicios',()=>openSheet('list')],[showAnswer?'Ocultar':'Ver resultado',()=>{showAnswer=!showAnswer;drawPanel()},true],['Simular',()=>simulate(s.rate)],['Continuar',close]],554)
@@ -109,25 +109,25 @@ export function avenue({scene,root,model,camera,sky,api,renderer,replay}){
  function drawPanel(){
    if(!panel.visible)return
    ctx.clearRect(0,0,1280,720)
-   rect(0,0,1280,720,47,'#09152dfc')
+   rect(0,0,1280,720,47,'#120e12fc')
    buttons=[]
    ctx.textAlign='left'
    if(sheet==='scenarios'){scenarios(rowOf);return}
    if(sheet==='list'||sheet==='lesson'){lesson(rowOf);return}
-   const row=s.rows[selected],color=row?accent(s,row.t):'#7547eb'
+   const row=s.rows[selected],color=row?accent(s,row.t):'#ff719c'
    rect(42,40,29,44,9,color)
    ctx.textAlign='left'
-   text(row?period(s.c,row.t).toUpperCase():'CHRONOS    /    DISTRITO FINANCIERO',91,77,'bold 41px Arial','#e0d6ff',799)
+   text(row?period(s.c,row.t).toUpperCase():'CHRONOS    /    DISTRITO FINANCIERO',91,77,'bold 41px Arial','#ffdbda',799)
    ctx.textAlign='right'
-   text('Tasa '+s.c.freq+'   '+pct(s.rate),1226,76,'bold 37px Arial','#d8caff',428)
+   text('Tasa '+s.c.freq+'   '+pct(s.rate),1226,76,'bold 37px Arial','#fbbcc1',428)
    ctx.textAlign='left'
    if(row){
      const ref=api.ref(),old=ref?.rows[selected],diff=old?row.value-old.value:0
-     text(s.c.kind==='loan'?'Capital hoy':'Flujo original',54,152,'36px Arial','#c7bdea')
-     text(valueLabel(s),669,152,'36px Arial','#c7bdea')
+     text(s.c.kind==='loan'?'Capital hoy':'Flujo original',54,152,'36px Arial','#dbc2bf')
+     text(valueLabel(s),669,152,'36px Arial','#dbc2bf')
      text(money(s.c.kind==='loan'?row.flow/(1+s.rate/100)**row.t:row.flow),50,239,'bold 76px Arial','#ffffff',515)
-     text('→',552,235,'bold 63px Arial','#a888ff')
-     text(money(row.value),665,239,'bold 76px Arial','#ceb8ff',548)
+     text('→',552,235,'bold 63px Arial','#ff819c')
+     text(money(row.value),665,239,'bold 76px Arial','#ffb4c6',548)
      const formula=s.c.kind==='loan'?'Interés   '+money(row.interest)+'    ·    Saldo   '+money(row.balance):money(row.flow)+(s.future?' × ':' ÷ ')+'(1 + '+pct(s.rate)+') ^ '+(s.future?s.rows.length-row.t:row.t)
      text(formula,55,310,'39px Arial')
      let hint=old?'Frente al '+pct(ref.rate)+'    '+(diff<-.005?'−':diff>.005?'+':'')+money(Math.abs(diff)):'Fija un resultado y cambia la tasa para ver la diferencia.'
@@ -135,19 +135,19 @@ export function avenue({scene,root,model,camera,sky,api,renderer,replay}){
        const d=s.rows[3].value-s.rows[10].value
        hint=Math.abs(d)<.005?'Las torres 4 y 11 tienen el mismo valor hoy.':'El año '+(d>0?4:11)+' vale '+money(Math.abs(d))+' más que el año '+(d>0?11:4)+'.'
      }
-     text(hint,55,375,'36px Arial','#c8c1ed')
+     text(hint,55,375,'36px Arial','#e3bdc3')
    }else{
      if(!vr)text('Destinos',49,182,'bold 72px Arial')
-     text('Selecciona una torre para ver su importe o el suelo para viajar.',54,249,'37px Arial','#e3dbff')
-     text(vr?'Palanca izquierda para volar. Derecha para altura y giro.':document.body.classList.contains('touchPilot')?'Arrastra para mirar y usa las flechas para cambiar la altura.':'Vuela con WASD. Espacio sube y Shift baja.',54,312,'37px Arial','#e3dbff')
-     text('La altura representa '+(s.c.kind==='loan'?'cada pago.':s.future?'el valor al final del plazo.':'el valor de cada ingreso o pago hoy.'),54,375,'35px Arial','#95ffe2')
+     text('Selecciona una torre para ver su importe o el suelo para viajar.',54,249,'37px Arial','#f9e3df')
+     text(vr?'Palanca izquierda para volar. Derecha para altura y giro.':document.body.classList.contains('touchPilot')?'Arrastra para mirar y usa las flechas para cambiar la altura.':'Vuela con WASD. Espacio sube y Shift baja.',54,312,'37px Arial','#f9e3df')
+     text('La altura representa '+(s.c.kind==='loan'?'cada pago.':s.future?'el valor al final del plazo.':'el valor de cada ingreso o pago hoy.'),54,375,'35px Arial','#ffcf87')
    }
    function rowOf(list,y){
      const w=(1180-(list.length-1)*16)/list.length
      list.forEach(([name,fn,primary],i)=>{
        const x=50+i*(w+16),idx=buttons.length
        buttons.push({fn,x,y,w})
-       rect(x,y,w,110,22,hot===idx?'#9979ff':primary?'#7247de':'#203457')
+       rect(x,y,w,110,22,hot===idx?'#c6466d':primary?'#9c264c':'#3e252e')
        ctx.textAlign='center';text(name,x+w/2,y+69,'bold 38px Arial','#fff',w-22)
      })
    }
@@ -257,7 +257,7 @@ export function avenue({scene,root,model,camera,sky,api,renderer,replay}){
    bounds(100,400)
    model.vr=vr;model.street(true,true)
    sky.world.position.set(0,0,0);sky.world.rotation.set(0,0,0);sky.world.scale.setScalar(10)
-   scene.fog=new T.FogExp2(0x062358,.0021)
+   scene.fog=new T.FogExp2(0x070509,.0037)
    refresh(state);scene.updateMatrixWorld(true)
    if(!vr){
      eyeLevel=1.66;originY=0;camera.position.set(0,1.66,0);camera.rotation.set(.135,0,0,'YXZ')

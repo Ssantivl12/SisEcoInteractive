@@ -11,7 +11,7 @@ export function surroundings(){
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
  const sky=painted(8,1024,(c,w,h)=>{
    const g=c.createLinearGradient(0,0,0,h)
-   for(const [u,color] of [[0,'#010415'],[.31,'#030828'],[.433,'#07113d'],[.48,'#06387e'],[.5,'#0f8dce'],[.53,'#0e387b'],[.8,'#040819'],[1,'#020415']])g.addColorStop(u,color)
+   for(const [u,color] of [[0,'#030204'],[.41,'#060507'],[.5,'#190b11'],[.56,'#080407'],[1,'#030204']])g.addColorStop(u,color)
    c.fillStyle=g;c.fillRect(0,0,w,h)
  })
  const dome=new T.Mesh(new T.SphereGeometry(82,48,40),basic(sky,{side:T.BackSide,fog:false}));vista.add(dome)
@@ -20,42 +20,22 @@ export function surroundings(){
    const a=rand()*Math.PI*2,h=rand()*1.55
    points.push(65*Math.cos(a)*Math.cos(h),65*Math.sin(h),65*Math.sin(a)*Math.cos(h))
  }
- // Viajes cortos de luz por encima de la periferia y antenas de datos.
- for(let i=0;i<70;i++){
-   const x=rand()*80-40,z=rand()*80-40,y=10+rand()*17
-   if(Math.hypot(x,z)<21)continue
-   const end=x+rand()*8-4
-   lines.push(x,y,z,end,y,z,end,y,z,end,y,z+1.4)
-   points.push(x,y,z,end,y,z+1.4)
- }
- const windows=painted(256,680,(c,w,h)=>{
-   c.save();c.translate(0,170);h=510
-   c.fillStyle='#061434';c.fillRect(0,0,w,h)
-   c.fillStyle='#0a2653'
-   for(let i=0;i<32;i++)c.fillRect(i*8,0,1,h)
-   for(let j=0;j<48;j++){
-     const y=15+j*10
-     c.fillStyle=j%6?'#123668':'#1a5284';c.fillRect(0,y,w,1.5)
-     for(let i=0;i<19;i++){
-       const r=rand()
-       c.fillStyle=r>.962?'#92ffff':r>.76?'#228be0':'#0b2750'
-       c.fillRect(i*13+7,y+3,r>.92?9:5,3)
+ // Las ventanas lejanas son filas tipográficas de menor contraste.
+ const windows=painted(384,512,(c,w,h)=>{
+   c.fillStyle='#110c11'
+   c.fillRect(0,0,w,h)
+   c.font='bold 16px monospace'
+   for(let y=144;y<h;y+=17){
+     for(let x=4;x<w;x+=77){
+       c.fillStyle=rand()>.83?'#cc8894':rand()>.55?'#694357':'#392232'
+       c.fillText(rand()>.5?'capital':'interés',x,y)
      }
    }
-   for(const x of [1,15,w-15,w-1]){
-     c.shadowBlur=10;c.shadowColor='#0aaaff';c.fillStyle='#5ceaff'
-     c.fillRect(x,0,x===1?4:2,h)
-   }
-   for(const y of [0,6,31,478,505])c.fillRect(0,y,w,3)
-   c.shadowBlur=0
-   for(let j=0;j<4;j++)c.fillRect(rand()*238,rand()*410,1.5,rand()*87)
-   c.restore()
-   c.fillStyle='#0b2149';c.fillRect(0,0,w,170)
-   c.lineWidth=4;c.strokeStyle='#3493ca';c.strokeRect(4,4,248,162)
-   c.lineWidth=2;c.strokeStyle='#123765';c.strokeRect(14,14,228,142)
-   c.fillStyle='#112b54';c.fillRect(29,36,92,94)
-   c.fillStyle='#235185';c.fillRect(132,43,62,36)
-   for(let j=0;j<7;j++)c.fillRect(39,44+j*12,72,4)
+   c.strokeStyle='#613442';c.lineWidth=4
+   c.strokeRect(2,130,w-4,h-132)
+   c.fillStyle='#1a1016';c.fillRect(0,0,w,128)
+   c.strokeStyle='#4a2634';c.strokeRect(4,4,w-8,120)
+   c.strokeStyle='#301c26';c.strokeRect(18,12,w-36,104)
  })
  const {buildings,beacons}=blocks()
  for(const [x,y,z] of beacons){
@@ -83,20 +63,20 @@ export function surroundings(){
  })
  vista.add(block)
  const geometry=array=>new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(array,3))
- vista.add(new T.Points(geometry(points),new T.PointsMaterial({color:0x74ecff,size:1.5,sizeAttenuation:false,fog:false})))
- vista.add(new T.LineSegments(geometry(lines),new T.LineBasicMaterial({color:0x25aeff,opacity:.27,transparent:true,depthWrite:false,fog:false})))
+ vista.add(new T.Points(geometry(points),new T.PointsMaterial({color:0xffd2be,size:1.5,sizeAttenuation:false,fog:false})))
+ vista.add(new T.LineSegments(geometry(lines),new T.LineBasicMaterial({color:0xc48679,opacity:.27,transparent:true,depthWrite:false,fog:false})))
  const grid=painted(1024,1024,(c,w,h)=>{
-   c.fillStyle='#020920';c.fillRect(0,0,w,h)
+   c.fillStyle='#070608';c.fillRect(0,0,w,h)
    // Aceras con chaflanes. Las vías principales se distinguen por su ancho.
    for(let j=0;j<4;j++)for(let i=0;i<4;i++){
      const x=i*256,y=j*256
      c.save();c.translate(x+128,y+128)
      c.beginPath()
      for(const [u,v] of [[-86,-103],[86,-103],[103,-86],[103,86],[86,103],[-86,103],[-103,86],[-103,-86]])c.lineTo(u,v)
-     c.closePath();c.fillStyle='#071636';c.fill()
-     c.strokeStyle='#1b508b';c.lineWidth=2;c.stroke()
+     c.closePath();c.fillStyle='#0e090d';c.fill()
+     c.strokeStyle='#2a1720';c.lineWidth=2;c.stroke()
      c.clip()
-     c.strokeStyle='#0e2751';c.lineWidth=1
+     c.strokeStyle='#160e12';c.lineWidth=1
      for(let k=-96;k<=96;k+=24){
        c.beginPath();c.moveTo(k,-112);c.lineTo(k,112);c.moveTo(-112,k);c.lineTo(112,k);c.stroke()
      }
@@ -105,12 +85,12 @@ export function surroundings(){
    for(let k=0;k<2;k++){
      for(let i=0;i<=4;i++){
        const x=256*i,major=i%2===0
-       c.fillStyle=major?'#091d49':'#06112b';c.fillRect(x-18,0,36,h)
-       c.shadowBlur=major?10:4;c.shadowColor='#1776ff'
-       c.fillStyle=major?'#288ad5':'#153969'
+       c.fillStyle=major?'#10090f':'#080708';c.fillRect(x-18,0,36,h)
+       c.shadowBlur=major?10:4;c.shadowColor='#9c3148'
+       c.fillStyle=major?'#542335':'#2c111e'
        for(const a of [-17,17])c.fillRect(x+a,0,major?2:1,h)
        c.shadowBlur=0
-       c.fillStyle=major?'#4767cc':'#204173'
+       c.fillStyle=major?'#57333a':'#341d26'
        for(let j=0;j<4;j++){
          for(let m=38;m<224;m+=18)c.fillRect(x-1,j*256+m,2,9)
          for(const t of [26,228])for(let a=-12;a<=12;a+=4)c.fillRect(x+a,256*j+t,2,6)
@@ -122,7 +102,7 @@ export function surroundings(){
  grid.wrapS=grid.wrapT=T.RepeatWrapping;grid.repeat.setScalar(2*cityRadius/(4*pitch));grid.offset.set(.5,.5);grid.anisotropy=4
  const ground=new T.Mesh(new T.CircleGeometry(cityRadius,80),basic(grid));ground.rotation.x=-Math.PI/2;ground.position.y=-.84;vista.add(ground)
  const shade=painted(768,550,c=>{
-  c.fillStyle='#235bfd';c.filter='blur(28px)';c.fillRect(115,86,538,376)
+  c.fillStyle='#e95671';c.filter='blur(28px)';c.fillRect(115,86,538,376)
   c.globalAlpha=.84;c.filter='blur(8px)';c.fillRect(123,103,523,339)
  })
  const shadow=new T.Mesh(new T.PlaneGeometry(20,14.3),basic(shade,{transparent:true,opacity:.39,depthWrite:false,blending:T.AdditiveBlending}))

@@ -10,15 +10,15 @@ export function startXR({scene,renderer,walk,s,floorRef}){
  }
  for(let j=0;j<2;j++){
   const ctrl=renderer.xr.getController(j),hand=renderer.xr.getHand(j)
-  const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-1)]),new T.LineBasicMaterial({color:0x9561ff,transparent:true,opacity:.55}))
+  const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-1)]),new T.LineBasicMaterial({color:0xff6593,transparent:true,opacity:.55}))
   const dot=new T.Mesh(new T.SphereGeometry(.007,12,10),new T.MeshBasicMaterial({color:0xffdc67,transparent:true}))
   ctrl.add(line,dot);scene.add(ctrl,hand)
   // Mango y aro luminoso en el origen del rayo del mando.
   const pointer=new T.Group()
-  const shell=new T.Mesh(new T.CapsuleGeometry(.016,.075,4,12),new T.MeshBasicMaterial({color:0x332559}))
+  const shell=new T.Mesh(new T.CapsuleGeometry(.016,.075,4,12),new T.MeshBasicMaterial({color:0x583047}))
   shell.rotation.x=-.57;shell.position.set(0,-.028,.023)
-  const rim=new T.Mesh(new T.TorusGeometry(.026,.0038,6,32),new T.MeshBasicMaterial({color:0xc3a1ff}))
-  const key=new T.Mesh(new T.SphereGeometry(.009,10,8),new T.MeshBasicMaterial({color:0xb38bff}))
+  const rim=new T.Mesh(new T.TorusGeometry(.026,.0038,6,32),new T.MeshBasicMaterial({color:0xffc3da}))
+  const key=new T.Mesh(new T.SphereGeometry(.009,10,8),new T.MeshBasicMaterial({color:0xff9bc2}))
   key.position.set(0,.009,.009)
   pointer.add(shell,rim,key);ctrl.add(pointer)
   pointer.visible=!!session.inputSources[j]?.gamepad&&!session.inputSources[j]?.hand

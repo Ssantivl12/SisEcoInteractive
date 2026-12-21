@@ -106,7 +106,7 @@ export function createScene(canvas,api){
        model.compact(width<560||height<500)
        const portrait=width<=height*1.08||width<780
        camera.aspect=width/height
-       camera.fov=portrait?Math.min(119,Math.max(82,2*Math.atan(.61/camera.aspect)*180/Math.PI)):height<540?79:61
+       camera.fov=portrait?Math.min(119,Math.max(82,2*Math.atan(.61/camera.aspect)*180/Math.PI)):height<540?79:66
        camera.updateProjectionMatrix()
      }
      walk.desktop(dt,keys,lookY+(height<540&&width>height?.117:0),lookX,pad)
